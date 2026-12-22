@@ -28,6 +28,12 @@
 #ifndef _AVX512FINTRIN_H_INCLUDED
 #define _AVX512FINTRIN_H_INCLUDED
 
+//*	Dec 19,	2026	<GPT> Compile selected IMCI-compatible operations for KNC.
+//*	Dec 19,	2026	<GPT> Support byte-unaligned FP loads and stores for KNC.
+//*	Dec 19,	2026	<GPT> Add KNC FP constants and reverse subtraction.
+//*	Dec 19,	2026	<GPT> Add unmasked KNC fused multiply operations.
+//*	Dec 19,	2026	<GPT> Add masked KNC FP addition and subtraction.
+
 #ifndef __AVX512F__
 #pragma GCC push_options
 #pragma GCC target("avx512f")
@@ -66,6 +72,9 @@ _mm512_set_epi64 (long long __A, long long __B, long long __C,
 }
 
 /* Create the vector [A B C D E F G H I J K L M N O P].  */
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512i
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_set_epi32 (int __A, int __B, int __C, int __D,
@@ -77,6 +86,10 @@ _mm512_set_epi32 (int __A, int __B, int __C, int __D,
 	 { __P, __O, __N, __M, __L, __K, __J, __I,
 	   __H, __G, __F, __E, __D, __C, __B, __A };
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -162,27 +175,49 @@ _mm512_set1_epi16 (short __A)
 	   __A, __A, __A, __A, __A, __A, __A, __A };
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_set1_pd (double __A)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  return __extension__ (__m512d) { __A, __A, __A, __A, __A, __A, __A, __A };
+#else
   return (__m512d) __builtin_ia32_broadcastsd512 (__extension__
 						  (__v2df) { __A, },
 						  (__v8df)
 						  _mm512_undefined_pd (),
 						  (__mmask8) -1);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_set1_ps (float __A)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  return __extension__ (__m512) { __A, __A, __A, __A, __A, __A, __A, __A, __A, __A, __A, __A, __A, __A, __A, __A };
+#else
   return (__m512) __builtin_ia32_broadcastss512 (__extension__
 						 (__v4sf) { __A, },
 						 (__v16sf)
 						 _mm512_undefined_ps (),
 						 (__mmask16) -1);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 /* Create the vector [A B C D A B C D A B C D A B C D].  */
 extern __inline __m512i
@@ -203,6 +238,9 @@ _mm512_set4_epi64 (long long __A, long long __B, long long __C,
 	 { __D, __C, __B, __A, __D, __C, __B, __A };
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_set4_pd (double __A, double __B, double __C, double __D)
@@ -210,7 +248,14 @@ _mm512_set4_pd (double __A, double __B, double __C, double __D)
   return __extension__ (__m512d)
 	 { __D, __C, __B, __A, __D, __C, __B, __A };
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_set4_ps (float __A, float __B, float __C, float __D)
@@ -219,6 +264,10 @@ _mm512_set4_ps (float __A, float __B, float __C, float __D)
 	 { __D, __C, __B, __A, __D, __C, __B, __A,
 	   __D, __C, __B, __A, __D, __C, __B, __A };
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 #define _mm512_setr4_epi64(e0,e1,e2,e3)					      \
   _mm512_set4_epi64(e3,e2,e1,e0)
@@ -232,6 +281,9 @@ _mm512_set4_ps (float __A, float __B, float __C, float __D)
 #define _mm512_setr4_ps(e0,e1,e2,e3)					      \
   _mm512_set4_ps(e3,e2,e1,e0)
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_setzero_ps (void)
@@ -239,13 +291,24 @@ _mm512_setzero_ps (void)
   return __extension__ (__m512){ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
 				 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_setzero_pd (void)
 {
   return __extension__ (__m512d) { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512i
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -299,12 +362,19 @@ _mm512_maskz_mov_ps (__mmask16 __U, __m512 __A)
 						 (__mmask16) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_load_pd (void const *__P)
 {
   return *(__m512d *) __P;
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -325,12 +395,19 @@ _mm512_maskz_load_pd (__mmask8 __U, void const *__P)
 						   (__mmask8) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_store_pd (void *__P, __m512d __A)
 {
   *(__m512d *) __P = __A;
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -340,12 +417,19 @@ _mm512_mask_store_pd (void *__P, __mmask8 __U, __m512d __A)
 				   (__mmask8) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_load_ps (void const *__P)
 {
   return *(__m512 *) __P;
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -366,12 +450,19 @@ _mm512_maskz_load_ps (__mmask16 __U, void const *__P)
 						  (__mmask16) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_store_ps (void *__P, __m512 __A)
 {
   *(__m512 *) __P = __A;
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -5667,15 +5758,28 @@ _mm512_maskz_insertf64x4 (__mmask8 __U, __m512d __A, __m256d __B,
     (__mmask8)(U)))
 #endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_loadu_pd (void const *__P)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  typedef double __knc_unaligned __attribute__ ((__vector_size__ (64),
+                                              __aligned__ (1), __may_alias__));
+  return (__m512d) *(const __knc_unaligned *) __P;
+#else
   return (__m512d) __builtin_ia32_loadupd512_mask ((const __v8df *) __P,
 						   (__v8df)
 						   _mm512_undefined_pd (),
 						   (__mmask8) -1);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -5696,13 +5800,26 @@ _mm512_maskz_loadu_pd (__mmask8 __U, void const *__P)
 						   (__mmask8) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_storeu_pd (void *__P, __m512d __A)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  typedef double __knc_unaligned __attribute__ ((__vector_size__ (64),
+                                              __aligned__ (1), __may_alias__));
+  *(__knc_unaligned *) __P = __A;
+#else
   __builtin_ia32_storeupd512_mask ((__v8df *) __P, (__v8df) __A,
 				   (__mmask8) -1);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -5712,15 +5829,28 @@ _mm512_mask_storeu_pd (void *__P, __mmask8 __U, __m512d __A)
 				   (__mmask8) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_loadu_ps (void const *__P)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  typedef float __knc_unaligned __attribute__ ((__vector_size__ (64),
+                                              __aligned__ (1), __may_alias__));
+  return (__m512) *(const __knc_unaligned *) __P;
+#else
   return (__m512) __builtin_ia32_loadups512_mask ((const __v16sf *) __P,
 						  (__v16sf)
 						  _mm512_undefined_ps (),
 						  (__mmask16) -1);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -5741,13 +5871,26 @@ _mm512_maskz_loadu_ps (__mmask16 __U, void const *__P)
 						  (__mmask16) __U);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_storeu_ps (void *__P, __m512 __A)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  typedef float __knc_unaligned __attribute__ ((__vector_size__ (64),
+                                              __aligned__ (1), __may_alias__));
+  *(__knc_unaligned *) __P = __A;
+#else
   __builtin_ia32_storeups512_mask ((__v16sf *) __P, (__v16sf) __A,
 				   (__mmask16) -1);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline void
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -10674,23 +10817,45 @@ _mm512_maskz_sqrt_ps (__mmask16 __U, __m512 __A)
 						 _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_add_pd (__m512d __A, __m512d __B)
 {
   return (__m512d) ((__v8df)__A + (__v8df)__B);
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_mask_add_pd (__m512d __W, __mmask8 __U, __m512d __A, __m512d __B)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  unsigned int __bits = __U;
+  __asm__ ("kmov {%k3, %%k1|%%k1, %k3}\n\t"
+           "vaddpd {%2, %1, %0%{%%k1%}|%0%{%%k1%}, %1, %2}"
+           : "+v" (__W) : "v" (__A), "v" (__B), "r" (__bits) : "k1");
+  return __W;
+#else
   return (__m512d) __builtin_ia32_addpd512_mask ((__v8df) __A,
 						 (__v8df) __B,
 						 (__v8df) __W,
 						 (__mmask8) __U,
 						 _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -10704,23 +10869,45 @@ _mm512_maskz_add_pd (__mmask8 __U, __m512d __A, __m512d __B)
 						 _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_add_ps (__m512 __A, __m512 __B)
 {
   return (__m512) ((__v16sf)__A + (__v16sf)__B);
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_mask_add_ps (__m512 __W, __mmask16 __U, __m512 __A, __m512 __B)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  unsigned int __bits = __U;
+  __asm__ ("kmov {%k3, %%k1|%%k1, %k3}\n\t"
+           "vaddps {%2, %1, %0%{%%k1%}|%0%{%%k1%}, %1, %2}"
+           : "+v" (__W) : "v" (__A), "v" (__B), "r" (__bits) : "k1");
+  return __W;
+#else
   return (__m512) __builtin_ia32_addps512_mask ((__v16sf) __A,
 						(__v16sf) __B,
 						(__v16sf) __W,
 						(__mmask16) __U,
 						_MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -10734,23 +10921,45 @@ _mm512_maskz_add_ps (__mmask16 __U, __m512 __A, __m512 __B)
 						_MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_sub_pd (__m512d __A, __m512d __B)
 {
   return (__m512d) ((__v8df)__A - (__v8df)__B);
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_mask_sub_pd (__m512d __W, __mmask8 __U, __m512d __A, __m512d __B)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  unsigned int __bits = __U;
+  __asm__ ("kmov {%k3, %%k1|%%k1, %k3}\n\t"
+           "vsubpd {%2, %1, %0%{%%k1%}|%0%{%%k1%}, %1, %2}"
+           : "+v" (__W) : "v" (__A), "v" (__B), "r" (__bits) : "k1");
+  return __W;
+#else
   return (__m512d) __builtin_ia32_subpd512_mask ((__v8df) __A,
 						 (__v8df) __B,
 						 (__v8df) __W,
 						 (__mmask8) __U,
 						 _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -10764,23 +10973,45 @@ _mm512_maskz_sub_pd (__mmask8 __U, __m512d __A, __m512d __B)
 						 _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_sub_ps (__m512 __A, __m512 __B)
 {
   return (__m512) ((__v16sf)__A - (__v16sf)__B);
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_mask_sub_ps (__m512 __W, __mmask16 __U, __m512 __A, __m512 __B)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  unsigned int __bits = __U;
+  __asm__ ("kmov {%k3, %%k1|%%k1, %k3}\n\t"
+           "vsubps {%2, %1, %0%{%%k1%}|%0%{%%k1%}, %1, %2}"
+           : "+v" (__W) : "v" (__A), "v" (__B), "r" (__bits) : "k1");
+  return __W;
+#else
   return (__m512) __builtin_ia32_subps512_mask ((__v16sf) __A,
 						(__v16sf) __B,
 						(__v16sf) __W,
 						(__mmask16) __U,
 						_MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -10794,12 +11025,19 @@ _mm512_maskz_sub_ps (__mmask16 __U, __m512 __A, __m512 __B)
 						_MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_mul_pd (__m512d __A, __m512d __B)
 {
   return (__m512d) ((__v8df)__A * (__v8df)__B);
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -10824,12 +11062,19 @@ _mm512_maskz_mul_pd (__mmask8 __U, __m512d __A, __m512d __B)
 						 _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_mul_ps (__m512 __A, __m512 __B)
 {
   return (__m512) ((__v16sf)__A * (__v16sf)__B);
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -11142,16 +11387,28 @@ _mm_scalef_ss (__m128 __A, __m128 __B)
 						 _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_fmadd_pd (__m512d __A, __m512d __B, __m512d __C)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  __asm__ ("vfmadd231pd\t{%2, %1, %0|%0, %1, %2}" : "+v" (__C) : "v" (__A), "v" (__B));
+  return __C;
+#else
   return (__m512d) __builtin_ia32_vfmaddpd512_mask ((__v8df) __A,
 						    (__v8df) __B,
 						    (__v8df) __C,
 						    (__mmask8) -1,
 						    _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -11186,16 +11443,28 @@ _mm512_maskz_fmadd_pd (__mmask8 __U, __m512d __A, __m512d __B, __m512d __C)
 						     _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_fmadd_ps (__m512 __A, __m512 __B, __m512 __C)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  __asm__ ("vfmadd231ps\t{%2, %1, %0|%0, %1, %2}" : "+v" (__C) : "v" (__A), "v" (__B));
+  return __C;
+#else
   return (__m512) __builtin_ia32_vfmaddps512_mask ((__v16sf) __A,
 						   (__v16sf) __B,
 						   (__v16sf) __C,
 						   (__mmask16) -1,
 						   _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -11230,16 +11499,28 @@ _mm512_maskz_fmadd_ps (__mmask16 __U, __m512 __A, __m512 __B, __m512 __C)
 						    _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_fmsub_pd (__m512d __A, __m512d __B, __m512d __C)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  __asm__ ("vfmsub231pd\t{%2, %1, %0|%0, %1, %2}" : "+v" (__C) : "v" (__A), "v" (__B));
+  return __C;
+#else
   return (__m512d) __builtin_ia32_vfmaddpd512_mask ((__v8df) __A,
 						    (__v8df) __B,
 						    -(__v8df) __C,
 						    (__mmask8) -1,
 						    _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -11274,16 +11555,28 @@ _mm512_maskz_fmsub_pd (__mmask8 __U, __m512d __A, __m512d __B, __m512d __C)
 						     _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_fmsub_ps (__m512 __A, __m512 __B, __m512 __C)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  __asm__ ("vfmsub231ps\t{%2, %1, %0|%0, %1, %2}" : "+v" (__C) : "v" (__A), "v" (__B));
+  return __C;
+#else
   return (__m512) __builtin_ia32_vfmaddps512_mask ((__v16sf) __A,
 						   (__v16sf) __B,
 						   -(__v16sf) __C,
 						   (__mmask16) -1,
 						   _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -11494,16 +11787,28 @@ _mm512_maskz_fmsubadd_ps (__mmask16 __U, __m512 __A, __m512 __B, __m512 __C)
 						       _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_fnmadd_pd (__m512d __A, __m512d __B, __m512d __C)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  __asm__ ("vfnmadd231pd\t{%2, %1, %0|%0, %1, %2}" : "+v" (__C) : "v" (__A), "v" (__B));
+  return __C;
+#else
   return (__m512d) __builtin_ia32_vfmaddpd512_mask (-(__v8df) __A,
 						    (__v8df) __B,
 						    (__v8df) __C,
 						    (__mmask8) -1,
 						    _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512d
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -11538,16 +11843,28 @@ _mm512_maskz_fnmadd_pd (__mmask8 __U, __m512d __A, __m512d __B, __m512d __C)
 						     _MM_FROUND_CUR_DIRECTION);
 }
 
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC pop_options
+#endif
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
 _mm512_fnmadd_ps (__m512 __A, __m512 __B, __m512 __C)
 {
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+  __asm__ ("vfnmadd231ps\t{%2, %1, %0|%0, %1, %2}" : "+v" (__C) : "v" (__A), "v" (__B));
+  return __C;
+#else
   return (__m512) __builtin_ia32_vfmaddps512_mask (-(__v16sf) __A,
 						   (__v16sf) __B,
 						   (__v16sf) __C,
 						   (__mmask16) -1,
 						   _MM_FROUND_CUR_DIRECTION);
+#endif
 }
+#if defined (__KNC__) && defined (__DISABLE_AVX512F__)
+#pragma GCC push_options
+#pragma GCC target("avx512f")
+#endif
 
 extern __inline __m512
 __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
@@ -13196,5 +13513,382 @@ inline double _mm512_reduce_mul_pd(__m512d val)
 #undef __DISABLE_AVX512F__
 #pragma GCC pop_options
 #endif /* __DISABLE_AVX512F__ */
+
+#if defined (__KNC__) && !defined (__AVX512F__)
+//*	Dec 19,	2026	<GPT> IMCI reverse subtract keeps Intel operand order.
+extern __inline __m512d
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_subr_pd (__m512d __A, __m512d __B)
+{
+  return __B - __A;
+}
+
+extern __inline __m512
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_subr_ps (__m512 __A, __m512 __B)
+{
+  return __B - __A;
+}
+
+extern __inline __m512d
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_mask_subr_pd (__m512d __W, __mmask8 __U, __m512d __A, __m512d __B)
+{
+  return _mm512_mask_sub_pd (__W, __U, __B, __A);
+}
+
+extern __inline __m512
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_mask_subr_ps (__m512 __W, __mmask16 __U, __m512 __A, __m512 __B)
+{
+  return _mm512_mask_sub_ps (__W, __U, __B, __A);
+}
+
+//*	Dec 19,	2026	<GPT> IMCI masked low unpack and pack use K1.  The address
+//*	Dec 19,	2026	<GPT> must be aligned to the element size, as required by these KNC operations.
+extern __inline __m512d
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_mask_loadunpacklo_pd (__m512d __W, __mmask8 __U, void const *__P)
+{
+  //*	Dec 20,	2026	<GPT> Let GCC allocate and reuse the KNC mask register.
+  __asm__ __volatile__ ("vloadunpacklpd {(%[ptr]), %[out]%{%[mask]%}|%[out]%{%[mask]%}, [%[ptr]]}"
+                        : [out] "+v" (__W)
+                        : [ptr] "r" (__P), [mask] "Yk" (__U) : "memory");
+  return __W;
+}
+
+extern __inline __m512
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_mask_loadunpacklo_ps (__m512 __W, __mmask16 __U, void const *__P)
+{
+  unsigned int __bits = __U;
+  __asm__ __volatile__ ("kmov {%k2, %%k1|%%k1, %k2}\n\t"
+                        "vloadunpacklps {(%1), %0%{%%k1%}|%0%{%%k1%}, [%1]}"
+                        : "+v" (__W) : "r" (__P), "r" (__bits) : "k1", "memory");
+  return __W;
+}
+
+extern __inline void
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_mask_packstorelo_pd (void *__P, __mmask8 __U, __m512d __A)
+{
+  //*	Dec 20,	2026	<GPT> Share mask values with other KNC instructions.
+  __asm__ __volatile__ ("vpackstorelpd {%[value], (%[ptr])%{%[mask]%}|[%[ptr]]%{%[mask]%}, %[value]}"
+                        : : [ptr] "r" (__P), [value] "v" (__A),
+                        [mask] "Yk" (__U) : "memory");
+}
+
+extern __inline void
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+_mm512_mask_packstorelo_ps (void *__P, __mmask16 __U, __m512 __A)
+{
+  unsigned int __bits = __U;
+  __asm__ __volatile__ ("kmov {%k2, %%k1|%%k1, %k2}\n\t"
+                        "vpackstorelps {%1, (%0)%{%%k1%}|[%0]%{%%k1%}, %1}"
+                        : : "r" (__P), "v" (__A), "r" (__bits) : "k1", "memory");
+}
+
+//*	Dec 19,	2026	<GPT> Correctness-first KNC signed-index scatter fallback.
+//*	Dec 19,	2026	<GPT> Each lane is copied separately until native indexed scatter is supported.
+#define _MM_SCALE_1 1
+#define _MM_SCALE_2 2
+#define _MM_SCALE_4 4
+#define _MM_SCALE_8 8
+
+extern __inline void
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_i32loscatter_pd (void *__P, __m512i __I, __m512d __A, int __scale)
+{
+  union { __m512i vector; __INT32_TYPE__ lane[16]; } __indices;
+  union { __m512d vector; double lane[8]; } __values;
+  unsigned int __mask = 255;
+  unsigned int __remaining;
+  int __lane;
+
+  //*	Dec 19,	2026	<GPT> Use IMCI scatter for aligned double elements.
+  //*	Dec 19,	2026	<GPT> Retry the completion mask; retain byte-safe copies for other addresses.
+  if (((__UINTPTR_TYPE__) __P & 7) == 0 && __scale == 8)
+    __asm__ __volatile__
+      ("kmov {%k[mask], %%k1|%%k1, %k[mask]}\n\t"
+       "1:\n\t"
+       "vscatterdpd {%[value], (%[base],%[index],8)%{%%k1%}|[%[base]+%[index]*8]%{%%k1%}, %[value]}\n\t"
+       "kmov {%%k1, %k[remaining]|%k[remaining], %%k1}\n\t"
+       "test %k[remaining], %k[remaining]\n\t"
+       "jne 1b"
+       : [remaining] "=&r" (__remaining)
+       : [base] "r" (__P), [index] "v" ((__m512d) __I),
+         [value] "v" (__A), [mask] "r" (__mask)
+       : "k1", "cc", "memory");
+  else
+    {
+      //*	Dec 19,	2026	<GPT> Materialize lane indices only in the fallback.
+      __indices.vector = __I;
+      __values.vector = __A;
+      for (__lane = 0; __lane < 8; __lane++)
+        __builtin_memcpy ((char *) __P + (__PTRDIFF_TYPE__) __indices.lane[__lane] * __scale,
+                          &__values.lane[__lane], sizeof (double));
+    }
+}
+
+extern __inline void
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_i32scatter_ps (void *__P, __m512i __I, __m512 __A, int __scale)
+{
+  union { __m512i vector; __INT32_TYPE__ lane[16]; } __indices;
+  union { __m512 vector; float lane[16]; } __values;
+  int __lane;
+
+  __indices.vector = __I;
+  __values.vector = __A;
+  for (__lane = 0; __lane < 16; __lane++)
+    __builtin_memcpy ((char *) __P + (__PTRDIFF_TYPE__) __indices.lane[__lane] * __scale,
+                      &__values.lane[__lane], sizeof (float));
+}
+
+//*	Dec 19,	2026	<GPT> Native KNC gather for element-aligned addresses.
+//*	Dec 19,	2026	<GPT> The completion mask must be retried until every lane has been loaded.
+//*	Dec 19,	2026	<GPT> Keep the byte-safe fallback for other alignments and scales.
+extern __inline __m512
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_i32gather_ps (__m512i __I, void const *__P, int __scale)
+{
+  union { __m512i vector; __m512 fp; __INT32_TYPE__ lane[16]; } __indices;
+  union { __m512 vector; float lane[16]; } __values;
+  unsigned int __mask = 65535;
+  unsigned int __remaining;
+  int __lane;
+
+  __indices.vector = __I;
+  if (((__UINTPTR_TYPE__) __P & 3) == 0 && __scale == 4)
+    {
+      __asm__ __volatile__
+        ("kmov {%k[mask], %%k1|%%k1, %k[mask]}\n\t"
+         "1:\n\t"
+         "vgatherdps {(%[base],%[index],4), %[out]%{%%k1%}|%[out]%{%%k1%}, [%[base]+%[index]*4]}\n\t"
+         "kmov {%%k1, %k[remaining]|%k[remaining], %%k1}\n\t"
+         "test %k[remaining], %k[remaining]\n\t"
+         "jne 1b"
+         : [out] "=&v" (__values.vector), [remaining] "=&r" (__remaining)
+         : [base] "r" (__P), [index] "v" (__indices.fp), [mask] "r" (__mask)
+         : "k1", "cc", "memory");
+    }
+  else if (((__UINTPTR_TYPE__) __P & 3) == 0 && __scale == 8)
+    {
+      __asm__ __volatile__
+        ("kmov {%k[mask], %%k1|%%k1, %k[mask]}\n\t"
+         "1:\n\t"
+         "vgatherdps {(%[base],%[index],8), %[out]%{%%k1%}|%[out]%{%%k1%}, [%[base]+%[index]*8]}\n\t"
+         "kmov {%%k1, %k[remaining]|%k[remaining], %%k1}\n\t"
+         "test %k[remaining], %k[remaining]\n\t"
+         "jne 1b"
+         : [out] "=&v" (__values.vector), [remaining] "=&r" (__remaining)
+         : [base] "r" (__P), [index] "v" (__indices.fp), [mask] "r" (__mask)
+         : "k1", "cc", "memory");
+    }
+  else
+    for (__lane = 0; __lane < 16; __lane++)
+      __builtin_memcpy (&__values.lane[__lane],
+                        (char const *) __P + (__PTRDIFF_TYPE__) __indices.lane[__lane] * __scale,
+                        sizeof (float));
+  return __values.vector;
+}
+
+/* Intel's scale argument must be a compile-time constant of 1, 2, 4 or 8.  */
+#define __KNC_SCATTER_SCALE_CHECK(__S) \
+  ((void) sizeof (char[(__builtin_constant_p (__S) \
+                        && ((__S) == 1 || (__S) == 2 || (__S) == 4 || (__S) == 8)) ? 1 : -1]))
+#define _mm512_i32loscatter_pd(__P, __I, __A, __S) \
+  (__KNC_SCATTER_SCALE_CHECK (__S), __knc_i32loscatter_pd ((__P), (__I), (__A), (__S)))
+#define _mm512_i32scatter_ps(__P, __I, __A, __S) \
+  (__KNC_SCATTER_SCALE_CHECK (__S), __knc_i32scatter_ps ((__P), (__I), (__A), (__S)))
+#undef _mm512_i32gather_ps
+#define _mm512_i32gather_ps(__I, __P, __S) \
+  (__KNC_SCATTER_SCALE_CHECK (__S), __knc_i32gather_ps ((__I), (__P), (__S)))
+
+//*	Dec 19,	2026	<GPT> Scalar lane fallbacks for KNC FFTW operations.
+//*	Dec 19,	2026	<GPT> These preserve bit patterns; native register shuffles remain future work.
+extern __inline __m512i
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_shuffle_epi32 (__m512i __A, int __control)
+{
+  union { __m512i vector; __m512 fp; unsigned int lane[16]; } __source, __result;
+  int __lane;
+
+  __source.vector = __A;
+  //*	Dec 19,	2026	<GPT> Keep common FFTW dword shuffles in registers.
+  if (__control == _MM_PERM_CDAB)
+    {
+      __asm__ ("vmovaps %0%{cdab%}, %0" : "+v" (__source.fp));
+      __result.vector = __source.vector;
+    }
+  else if (__control == _MM_PERM_BADC)
+    {
+      __asm__ ("vmovaps %0%{badc%}, %0" : "+v" (__source.fp));
+      __result.vector = __source.vector;
+    }
+  else if (__control == _MM_PERM_BABA || __control == _MM_PERM_DCDC)
+    {
+      //*	Dec 19,	2026	<GPT> Duplicate complex lanes with a masked swizzle.
+      unsigned int __mask = __control == _MM_PERM_BABA ? 0xaa : 0x55;
+      __asm__ ("kmov {%k1, %%k1|%%k1, %k1}\n\t"
+               "vmovapd {%0%{cdab%}, %0%{%%k1%}|%0%{%%k1%}, %0%{cdab%}}"
+               : "+v" (__source.fp) : "r" (__mask) : "k1");
+      __result.vector = __source.vector;
+    }
+  else
+    for (__lane = 0; __lane < 16; __lane++)
+      __result.lane[__lane] = __source.lane[(__lane & ~3)
+                           + ((__control >> (2 * (__lane & 3))) & 3)];
+  return __result.vector;
+}
+
+extern __inline __m512i
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_xor_epi64 (__m512i __A, __m512i __B)
+{
+  union { __m512i vector; __m512d fp; } __left, __right, __result;
+
+  __left.vector = __A;
+  __right.vector = __B;
+  //*	Dec 19,	2026	<GPT> Keep FFTW bitwise operations in ZMM registers.
+  __asm__ ("vpxorq {%2, %1, %0|%0, %1, %2}"
+           : "=v" (__result.fp) : "v" (__left.fp), "v" (__right.fp));
+  return __result.vector;
+}
+
+extern __inline int
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_swizzle_lane (int __lane, _MM_SWIZZLE_ENUM __control)
+{
+  int __result = __lane;
+
+  switch (__control)
+    {
+    case _MM_SWIZ_REG_CDAB: __result = __lane ^ 1; break;
+    case _MM_SWIZ_REG_BADC: __result = __lane ^ 2; break;
+    case _MM_SWIZ_REG_AAAA: __result = 0; break;
+    case _MM_SWIZ_REG_BBBB: __result = 1; break;
+    case _MM_SWIZ_REG_CCCC: __result = 2; break;
+    case _MM_SWIZ_REG_DDDD: __result = 3; break;
+    case _MM_SWIZ_REG_DACB: __result = __lane == 0 ? 1 : __lane == 1 ? 2 : __lane == 2 ? 0 : 3; break;
+    default: break;
+    }
+  return __result;
+}
+
+extern __inline __m512d
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_swizzle_pd (__m512d __A, _MM_SWIZZLE_ENUM __control)
+{
+  union { __m512d vector; unsigned long long lane[8]; } __source, __result;
+  int __lane;
+
+  //*	Dec 19,	2026	<GPT> Keep KNC swizzles in vector registers.
+  if (__control == _MM_SWIZ_REG_CDAB)
+    {
+      __asm__ ("vmovapd %0%{cdab%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_BADC)
+    {
+      __asm__ ("vmovapd %0%{badc%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_AAAA)
+    {
+      __asm__ ("vmovapd %0%{aaaa%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_BBBB)
+    {
+      __asm__ ("vmovapd %0%{bbbb%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_CCCC)
+    {
+      __asm__ ("vmovapd %0%{cccc%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_DDDD)
+    {
+      __asm__ ("vmovapd %0%{dddd%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_DACB)
+    {
+      __asm__ ("vmovapd %0%{dacb%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else
+    {
+      __source.vector = __A;
+      for (__lane = 0; __lane < 8; __lane++)
+        __result.lane[__lane] = __source.lane[(__lane & ~3)
+                             + __knc_swizzle_lane (__lane & 3, __control)];
+    }
+  return __result.vector;
+}
+
+extern __inline __m512
+__attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+__knc_swizzle_ps (__m512 __A, _MM_SWIZZLE_ENUM __control)
+{
+  union { __m512 vector; unsigned int lane[16]; } __source, __result;
+  int __lane;
+
+  if (__control == _MM_SWIZ_REG_CDAB)
+    {
+      __asm__ ("vmovaps %0%{cdab%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_BADC)
+    {
+      __asm__ ("vmovaps %0%{badc%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_AAAA)
+    {
+      __asm__ ("vmovaps %0%{aaaa%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_BBBB)
+    {
+      __asm__ ("vmovaps %0%{bbbb%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_CCCC)
+    {
+      __asm__ ("vmovaps %0%{cccc%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_DDDD)
+    {
+      __asm__ ("vmovaps %0%{dddd%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else if (__control == _MM_SWIZ_REG_DACB)
+    {
+      __asm__ ("vmovaps %0%{dacb%}, %0" : "+v" (__A));
+      __result.vector = __A;
+    }
+  else
+    {
+      __source.vector = __A;
+      for (__lane = 0; __lane < 16; __lane++)
+        __result.lane[__lane] = __source.lane[(__lane & ~3)
+                             + __knc_swizzle_lane (__lane & 3, __control)];
+    }
+  return __result.vector;
+}
+
+#undef _mm512_shuffle_epi32
+#define _mm512_shuffle_epi32(__A, __C) \
+  ((void) sizeof (char[(__builtin_constant_p (__C) && (__C) >= 0 && (__C) <= 255) ? 1 : -1]), \
+   __knc_shuffle_epi32 ((__A), (__C)))
+#define _mm512_xor_epi32(__A, __B) __knc_xor_epi64 ((__A), (__B))
+#define _mm512_xor_epi64(__A, __B) __knc_xor_epi64 ((__A), (__B))
+#define _mm512_swizzle_pd(__A, __C) __knc_swizzle_pd ((__A), (__C))
+#define _mm512_swizzle_ps(__A, __C) __knc_swizzle_ps ((__A), (__C))
+#endif
 
 #endif /* _AVX512FINTRIN_H_INCLUDED */

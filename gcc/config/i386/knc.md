@@ -18,6 +18,8 @@
 ;; along with GCC; see the file COPYING3.  If not see
 ;; <http://www.gnu.org/licenses/>.
 
+;;*	Dec 19,	2026	<GPT> Add aligned KNC FP64 vector moves and arithmetic.
+
 (define_mode_iterator KNC_MOVMISALIGN_MODE [SF DF TF DI])
 (define_mode_iterator KNC_MOVMISALIGN_NOTF_MODE [SF DF DI])
 (define_mode_attr KNC_MOVMISALIGN_MIN_MODE
@@ -28,6 +30,171 @@
 (define_mode_iterator KNC_STORE_MODE [SI DI TI SF DF TF])
 (define_mode_attr knc_store_suffix
   [(SI "d") (DI "q") (TI "q") (SF "ps") (DF "pd") (TF "q")])
+
+;;*	Dec 19,	2026	<GPT> KNC native unaligned FP32 and FP64 vector moves.
+(define_mode_iterator KNC_UNALIGNED_FP [V8DF V16SF])
+(define_mode_attr knc_unaligned_suffix [(V8DF "pd") (V16SF "ps")])
+
+(define_insn "knc_load_unaligned<mode>"
+  [(set (match_operand:KNC_UNALIGNED_FP 0 "register_operand" "=v")
+        (unspec:KNC_UNALIGNED_FP
+          [(match_operand:KNC_UNALIGNED_FP 1 "memory_operand" "m")]
+          UNSPEC_LOADU))]
+  "TARGET_KNC && !TARGET_AVX512F && REG_P (XEXP (operands[1], 0))"
+{
+  rtx move_ops[3];
+
+  move_ops[0] = operands[0];
+  move_ops[1] = operands[1];
+  move_ops[2] = adjust_address_nv (operands[1], <MODE>mode, 64);
+  output_asm_insn ("vloadunpackl<knc_unaligned_suffix>\t{%1, %0|%0, %1}", move_ops);
+  output_asm_insn ("vloadunpackh<knc_unaligned_suffix>\t{%2, %0|%0, %2}", move_ops);
+  return "";
+}
+  [(set_attr "type" "multi")
+   (set_attr "length" "20")
+   (set_attr "mode" "<MODE>")])
+
+(define_insn "knc_store_unaligned<mode>"
+  [(set (match_operand:KNC_UNALIGNED_FP 0 "memory_operand" "=m")
+        (unspec:KNC_UNALIGNED_FP
+          [(match_operand:KNC_UNALIGNED_FP 1 "register_operand" "v")]
+          UNSPEC_STOREU))]
+  "TARGET_KNC && !TARGET_AVX512F && REG_P (XEXP (operands[0], 0))"
+{
+  rtx move_ops[3];
+
+  move_ops[0] = operands[0];
+  move_ops[1] = operands[1];
+  move_ops[2] = adjust_address_nv (operands[0], <MODE>mode, 64);
+  output_asm_insn ("vpackstorel<knc_unaligned_suffix>\t{%1, %0|%0, %1}", move_ops);
+  output_asm_insn ("vpackstoreh<knc_unaligned_suffix>\t{%1, %2|%2, %1}", move_ops);
+  return "";
+}
+  [(set_attr "type" "multi")
+   (set_attr "length" "20")
+   (set_attr "mode" "<MODE>")])
+
+;; Initial KNC FP64 register and aligned memory moves.  Unaligned
+;; accesses, vector spills, and reloads require a separate implementation.
+(define_insn "*knc_movv8df"
+  [(set (match_operand:V8DF 0 "nonimmediate_operand" "=v,v,m")
+        (match_operand:V8DF 1 "nonimmediate_operand" "v,m,v"))]
+  "TARGET_KNC && !TARGET_AVX512F
+   && (!MEM_P (operands[0])
+       || knc_fp64_aligned_memory_operand (operands[0], V8DFmode))
+   && (!MEM_P (operands[1])
+       || knc_fp64_aligned_memory_operand (operands[1], V8DFmode))"
+  "vmovapd\t{%1, %0|%0, %1}"
+  [(set_attr "type" "ssemov")
+   (set_attr "mode" "V8DF")])
+
+;; These operations intentionally use only register operands.
+(define_insn "*knc_addv8df3"
+  [(set (match_operand:V8DF 0 "register_operand" "=v")
+        (plus:V8DF (match_operand:V8DF 1 "register_operand" "v")
+                   (match_operand:V8DF 2 "register_operand" "v")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vaddpd\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "sseadd") (set_attr "mode" "V8DF")])
+
+(define_insn "*knc_subv8df3"
+  [(set (match_operand:V8DF 0 "register_operand" "=v")
+        (minus:V8DF (match_operand:V8DF 1 "register_operand" "v")
+                    (match_operand:V8DF 2 "register_operand" "v")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vsubpd\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "sseadd") (set_attr "mode" "V8DF")])
+
+(define_insn "*knc_mulv8df3"
+  [(set (match_operand:V8DF 0 "register_operand" "=v")
+        (mult:V8DF (match_operand:V8DF 1 "register_operand" "v")
+                   (match_operand:V8DF 2 "register_operand" "v")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vmulpd\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "ssemul") (set_attr "mode" "V8DF")])
+
+;;*	Dec 19,	2026	<GPT> KNC FP32 full-width moves and register arithmetic.
+(define_insn "*knc_movv16sf"
+  [(set (match_operand:V16SF 0 "nonimmediate_operand" "=v,v,m")
+        (match_operand:V16SF 1 "nonimmediate_operand" "v,m,v"))]
+  "TARGET_KNC && !TARGET_AVX512F
+   && (!MEM_P (operands[0])
+       || knc_fp64_aligned_memory_operand (operands[0], V16SFmode))
+   && (!MEM_P (operands[1])
+       || knc_fp64_aligned_memory_operand (operands[1], V16SFmode))"
+  "vmovaps\t{%1, %0|%0, %1}"
+  [(set_attr "type" "ssemov") (set_attr "mode" "V16SF")])
+
+(define_insn "*knc_addv16sf3"
+  [(set (match_operand:V16SF 0 "register_operand" "=v")
+        (plus:V16SF (match_operand:V16SF 1 "register_operand" "v")
+                    (match_operand:V16SF 2 "register_operand" "v")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vaddps\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "sseadd") (set_attr "mode" "V16SF")])
+
+(define_insn "*knc_subv16sf3"
+  [(set (match_operand:V16SF 0 "register_operand" "=v")
+        (minus:V16SF (match_operand:V16SF 1 "register_operand" "v")
+                     (match_operand:V16SF 2 "register_operand" "v")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vsubps\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "sseadd") (set_attr "mode" "V16SF")])
+
+(define_insn "*knc_mulv16sf3"
+  [(set (match_operand:V16SF 0 "register_operand" "=v")
+        (mult:V16SF (match_operand:V16SF 1 "register_operand" "v")
+                    (match_operand:V16SF 2 "register_operand" "v")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vmulps\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "ssemul") (set_attr "mode" "V16SF")])
+
+;;*	Dec 19,	2026	<GPT> Native full-width KNC fused vector operations.
+;; The 231 forms use the addend as both the input and destination.
+(define_insn "*knc_fmadd_<mode>"
+  [(set (match_operand:KNC_UNALIGNED_FP 0 "register_operand" "=v")
+        (fma:KNC_UNALIGNED_FP
+          (match_operand:KNC_UNALIGNED_FP 1 "register_operand" "%v")
+          (match_operand:KNC_UNALIGNED_FP 2 "register_operand" "v")
+          (match_operand:KNC_UNALIGNED_FP 3 "register_operand" "0")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vfmadd231<knc_unaligned_suffix>\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "ssemuladd") (set_attr "mode" "<MODE>")])
+
+(define_insn "*knc_fmsub_<mode>"
+  [(set (match_operand:KNC_UNALIGNED_FP 0 "register_operand" "=v")
+        (fma:KNC_UNALIGNED_FP
+          (match_operand:KNC_UNALIGNED_FP 1 "register_operand" "%v")
+          (match_operand:KNC_UNALIGNED_FP 2 "register_operand" "v")
+          (neg:KNC_UNALIGNED_FP
+            (match_operand:KNC_UNALIGNED_FP 3 "register_operand" "0"))))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vfmsub231<knc_unaligned_suffix>\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "ssemuladd") (set_attr "mode" "<MODE>")])
+
+(define_insn "*knc_fnmadd_<mode>"
+  [(set (match_operand:KNC_UNALIGNED_FP 0 "register_operand" "=v")
+        (fma:KNC_UNALIGNED_FP
+          (neg:KNC_UNALIGNED_FP
+            (match_operand:KNC_UNALIGNED_FP 1 "register_operand" "%v"))
+          (match_operand:KNC_UNALIGNED_FP 2 "register_operand" "v")
+          (match_operand:KNC_UNALIGNED_FP 3 "register_operand" "0")))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vfnmadd231<knc_unaligned_suffix>\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "ssemuladd") (set_attr "mode" "<MODE>")])
+
+(define_insn "*knc_fnmsub_<mode>"
+  [(set (match_operand:KNC_UNALIGNED_FP 0 "register_operand" "=v")
+        (fma:KNC_UNALIGNED_FP
+          (neg:KNC_UNALIGNED_FP
+            (match_operand:KNC_UNALIGNED_FP 1 "register_operand" "%v"))
+          (match_operand:KNC_UNALIGNED_FP 2 "register_operand" "v")
+          (neg:KNC_UNALIGNED_FP
+            (match_operand:KNC_UNALIGNED_FP 3 "register_operand" "0"))))]
+  "TARGET_KNC && !TARGET_AVX512F"
+  "vfnmsub231<knc_unaligned_suffix>\t{%2, %1, %0|%0, %1, %2}"
+  [(set_attr "type" "ssemuladd") (set_attr "mode" "<MODE>")])
 
 (define_expand "knc_reload_inti"
   [(parallel [(match_operand:TI 0 "register_operand" "")

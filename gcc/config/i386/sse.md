@@ -17,6 +17,8 @@
 ;; along with GCC; see the file COPYING3.  If not see
 ;; <http://www.gnu.org/licenses/>.
 
+;;*	Dec 19,	2026	<GPT> Add KNC vector moves, constants and fused operations.
+
 (define_c_enum "unspec" [
   ;; SSE
   UNSPEC_MOVNT
@@ -167,8 +169,8 @@
    (V16SI "TARGET_AVX512F") (V8SI "TARGET_AVX") V4SI
    (V8DI "TARGET_AVX512F")  (V4DI "TARGET_AVX") V2DI
    (V4TI "TARGET_AVX512BW") (V2TI "TARGET_AVX") V1TI
-   (V16SF "TARGET_AVX512F") (V8SF "TARGET_AVX") V4SF
-   (V8DF "TARGET_AVX512F")  (V4DF "TARGET_AVX") V2DF])
+   (V16SF "TARGET_AVX512F || TARGET_KNC") (V8SF "TARGET_AVX") V4SF
+   (V8DF "TARGET_AVX512F || TARGET_KNC")  (V4DF "TARGET_AVX") V2DF])
 
 ;; All AVX-512{F,VL} vector modes. Supposed TARGET_AVX512F baseline.
 (define_mode_iterator V48_AVX512VL
@@ -213,8 +215,8 @@
 
 ;; All vector float modes
 (define_mode_iterator VF
-  [(V16SF "TARGET_AVX512F") (V8SF "TARGET_AVX") V4SF
-   (V8DF "TARGET_AVX512F") (V4DF "TARGET_AVX") (V2DF "TARGET_SSE2")])
+  [(V16SF "TARGET_AVX512F || TARGET_KNC") (V8SF "TARGET_AVX") V4SF
+   (V8DF "TARGET_AVX512F || TARGET_KNC") (V4DF "TARGET_AVX") (V2DF "TARGET_SSE2")])
 
 ;; 128- and 256-bit float vector modes
 (define_mode_iterator VF_128_256
@@ -788,8 +790,27 @@
 (define_expand "mov<mode>"
   [(set (match_operand:VMOVE 0 "nonimmediate_operand")
 	(match_operand:VMOVE 1 "nonimmediate_operand"))]
-  "TARGET_SSE"
+  "TARGET_SSE || (TARGET_KNC && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))"
 {
+  /* Route unaligned KNC moves through a safe fallback.  */
+  if (TARGET_KNC && !TARGET_AVX512F
+      && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))
+    {
+      /* KNC loads vector constants from memory.  */
+      if (CONSTANT_P (operands[1]))
+	operands[1] = force_const_mem (<MODE>mode, operands[1]);
+      if ((MEM_P (operands[0]) && MEM_ALIGN (operands[0]) < 512)
+	  || (MEM_P (operands[1]) && MEM_ALIGN (operands[1]) < 512))
+	{
+	  emit_insn (gen_movmisalign<mode> (operands[0], operands[1]));
+	  DONE;
+	}
+      if (can_create_pseudo_p () && !register_operand (operands[0], <MODE>mode)
+	  && !register_operand (operands[1], <MODE>mode))
+	operands[1] = force_reg (<MODE>mode, operands[1]);
+      emit_insn (gen_rtx_SET (VOIDmode, operands[0], operands[1]));
+      DONE;
+    }
   ix86_expand_vector_move (<MODE>mode, operands);
   DONE;
 })
@@ -1121,8 +1142,56 @@
 (define_expand "movmisalign<mode>"
   [(set (match_operand:VMOVE 0 "nonimmediate_operand")
 	(match_operand:VMOVE 1 "nonimmediate_operand"))]
-  "TARGET_SSE"
+  "TARGET_SSE || (TARGET_KNC && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))"
 {
+  /* Use native unpack/pack for element-aligned vectors.
+     Keep the aligned-slot fallback for byte-misaligned addresses.  */
+  if (TARGET_KNC && !TARGET_AVX512F
+      && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))
+    {
+      rtx temp;
+
+      if ((MEM_P (operands[0]) && MEM_VOLATILE_P (operands[0]))
+	  || (MEM_P (operands[1]) && MEM_VOLATILE_P (operands[1])))
+	{
+	  error ("unaligned volatile KNC vector moves are not supported");
+	  DONE;
+	}
+      if (MEM_P (operands[1])
+	  && register_operand (operands[0], <MODE>mode)
+	  && MEM_ALIGN (operands[1]) >= GET_MODE_BITSIZE (GET_MODE_INNER (<MODE>mode)))
+	{
+	  rtx address = force_reg (Pmode, XEXP (operands[1], 0));
+	  rtx memory = replace_equiv_address (operands[1], address);
+	  if (<MODE>mode == V8DFmode)
+	    emit_insn (gen_knc_load_unalignedv8df (operands[0], memory));
+	  else
+	    emit_insn (gen_knc_load_unalignedv16sf (operands[0], memory));
+	  DONE;
+	}
+      if (MEM_P (operands[0])
+	  && register_operand (operands[1], <MODE>mode)
+	  && MEM_ALIGN (operands[0]) >= GET_MODE_BITSIZE (GET_MODE_INNER (<MODE>mode)))
+	{
+	  rtx address = force_reg (Pmode, XEXP (operands[0], 0));
+	  rtx memory = replace_equiv_address (operands[0], address);
+	  if (<MODE>mode == V8DFmode)
+	    emit_insn (gen_knc_store_unalignedv8df (memory, operands[1]));
+	  else
+	    emit_insn (gen_knc_store_unalignedv16sf (memory, operands[1]));
+	  DONE;
+	}
+      temp = assign_stack_temp (<MODE>mode, 64);
+      if (MEM_P (operands[1]))
+	emit_block_move (temp, operands[1], GEN_INT (64), BLOCK_OP_NORMAL);
+      else
+	emit_move_insn (temp, operands[1]);
+      if (MEM_P (operands[0]))
+	emit_block_move (operands[0], temp, GEN_INT (64), BLOCK_OP_NORMAL);
+      else
+	emit_move_insn (operands[0], temp);
+      DONE;
+    }
   ix86_expand_vector_move_misalign (<MODE>mode, operands);
   DONE;
 })
@@ -1603,8 +1672,18 @@
 	(plusminus:VF
 	  (match_operand:VF 1 "<round_nimm_predicate>")
 	  (match_operand:VF 2 "<round_nimm_predicate>")))]
-  "TARGET_SSE && <mask_mode512bit_condition> && <round_mode512bit_condition>"
-  "ix86_fixup_binary_operands_no_copy (<CODE>, <MODE>mode, operands);")
+  "(TARGET_SSE || (TARGET_KNC && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))) && <mask_mode512bit_condition> && <round_mode512bit_condition>"
+{
+  /* The KNC form uses three vector registers.  */
+  if (TARGET_KNC && !TARGET_AVX512F
+      && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))
+    {
+      operands[1] = force_reg (<MODE>mode, operands[1]);
+      operands[2] = force_reg (<MODE>mode, operands[2]);
+    }
+  else
+    ix86_fixup_binary_operands_no_copy (<CODE>, <MODE>mode, operands);
+})
 
 (define_insn "*<plusminus_insn><mode>3<mask_name><round_name>"
   [(set (match_operand:VF 0 "register_operand" "=x,v")
@@ -1642,8 +1721,18 @@
 	(mult:VF
 	  (match_operand:VF 1 "<round_nimm_predicate>")
 	  (match_operand:VF 2 "<round_nimm_predicate>")))]
-  "TARGET_SSE && <mask_mode512bit_condition> && <round_mode512bit_condition>"
-  "ix86_fixup_binary_operands_no_copy (MULT, <MODE>mode, operands);")
+  "(TARGET_SSE || (TARGET_KNC && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))) && <mask_mode512bit_condition> && <round_mode512bit_condition>"
+{
+  /* The KNC form uses three vector registers.  */
+  if (TARGET_KNC && !TARGET_AVX512F
+      && (<MODE>mode == V8DFmode || <MODE>mode == V16SFmode))
+    {
+      operands[1] = force_reg (<MODE>mode, operands[1]);
+      operands[2] = force_reg (<MODE>mode, operands[2]);
+    }
+  else
+    ix86_fixup_binary_operands_no_copy (MULT, <MODE>mode, operands);
+})
 
 (define_insn "*mul<mode>3<mask_name><round_name>"
   [(set (match_operand:VF 0 "register_operand" "=x,v")
@@ -3126,36 +3215,73 @@
    (V2DF "TARGET_FMA || TARGET_FMA4 || TARGET_AVX512VL")
    (V8SF "TARGET_FMA || TARGET_FMA4 || TARGET_AVX512VL")
    (V4DF "TARGET_FMA || TARGET_FMA4 || TARGET_AVX512VL")
-   (V16SF "TARGET_AVX512F")
-   (V8DF "TARGET_AVX512F")])
+   (V16SF "TARGET_AVX512F || TARGET_KNC")
+   (V8DF "TARGET_AVX512F || TARGET_KNC")])
 
 (define_expand "fma<mode>4"
   [(set (match_operand:FMAMODEM 0 "register_operand")
 	(fma:FMAMODEM
 	  (match_operand:FMAMODEM 1 "nonimmediate_operand")
 	  (match_operand:FMAMODEM 2 "nonimmediate_operand")
-	  (match_operand:FMAMODEM 3 "nonimmediate_operand")))])
+	  (match_operand:FMAMODEM 3 "nonimmediate_operand")))]
+  ""
+{
+  /* KNC fused operations use vector registers.  */
+  if (TARGET_KNC && !TARGET_AVX512F)
+    {
+      operands[1] = force_reg (<MODE>mode, operands[1]);
+      operands[2] = force_reg (<MODE>mode, operands[2]);
+      operands[3] = force_reg (<MODE>mode, operands[3]);
+    }
+})
 
 (define_expand "fms<mode>4"
   [(set (match_operand:FMAMODEM 0 "register_operand")
 	(fma:FMAMODEM
 	  (match_operand:FMAMODEM 1 "nonimmediate_operand")
 	  (match_operand:FMAMODEM 2 "nonimmediate_operand")
-	  (neg:FMAMODEM (match_operand:FMAMODEM 3 "nonimmediate_operand"))))])
+	  (neg:FMAMODEM (match_operand:FMAMODEM 3 "nonimmediate_operand"))))]
+  ""
+{
+  if (TARGET_KNC && !TARGET_AVX512F)
+    {
+      operands[1] = force_reg (<MODE>mode, operands[1]);
+      operands[2] = force_reg (<MODE>mode, operands[2]);
+      operands[3] = force_reg (<MODE>mode, operands[3]);
+    }
+})
 
 (define_expand "fnma<mode>4"
   [(set (match_operand:FMAMODEM 0 "register_operand")
 	(fma:FMAMODEM
 	  (neg:FMAMODEM (match_operand:FMAMODEM 1 "nonimmediate_operand"))
 	  (match_operand:FMAMODEM 2 "nonimmediate_operand")
-	  (match_operand:FMAMODEM 3 "nonimmediate_operand")))])
+	  (match_operand:FMAMODEM 3 "nonimmediate_operand")))]
+  ""
+{
+  if (TARGET_KNC && !TARGET_AVX512F)
+    {
+      operands[1] = force_reg (<MODE>mode, operands[1]);
+      operands[2] = force_reg (<MODE>mode, operands[2]);
+      operands[3] = force_reg (<MODE>mode, operands[3]);
+    }
+})
 
 (define_expand "fnms<mode>4"
   [(set (match_operand:FMAMODEM 0 "register_operand")
 	(fma:FMAMODEM
 	  (neg:FMAMODEM (match_operand:FMAMODEM 1 "nonimmediate_operand"))
 	  (match_operand:FMAMODEM 2 "nonimmediate_operand")
-	  (neg:FMAMODEM (match_operand:FMAMODEM 3 "nonimmediate_operand"))))])
+	  (neg:FMAMODEM (match_operand:FMAMODEM 3 "nonimmediate_operand"))))]
+  ""
+{
+  if (TARGET_KNC && !TARGET_AVX512F)
+    {
+      operands[1] = force_reg (<MODE>mode, operands[1]);
+      operands[2] = force_reg (<MODE>mode, operands[2]);
+      operands[3] = force_reg (<MODE>mode, operands[3]);
+    }
+})
 
 ;; The builtins for intrinsics are not constrained by SSE math enabled.
 (define_mode_iterator FMAMODE_AVX512

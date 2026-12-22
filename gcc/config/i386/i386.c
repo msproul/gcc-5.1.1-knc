@@ -42333,6 +42333,10 @@ ix86_hard_regno_mode_ok (int regno, machine_mode mode)
     return VALID_BND_REG_MODE (mode);
   if (SSE_REGNO_P (regno))
     {
+      //*	Dec 19,	2026	<GPT> KNC FP32/FP64 vectors use full IMCI registers.
+      if (TARGET_KNC && (mode == V8DFmode || mode == V16SFmode))
+	return true;
+
       /* We implement the move patterns for all vector modes into and
 	 out of SSE registers, even when no operation instructions
 	 are available.  */
@@ -42717,7 +42721,9 @@ ix86_rtx_costs (rtx x, int code_i, int outer_code_i, int opno, int *total,
 	rtx sub;
 
         gcc_assert (FLOAT_MODE_P (mode));
-        gcc_assert (TARGET_FMA || TARGET_FMA4 || TARGET_AVX512F);
+        //*	Dec 19,	2026	<GPT> KNC supports full-width vector FMA.
+        gcc_assert (TARGET_FMA || TARGET_FMA4 || TARGET_AVX512F
+		    || (TARGET_KNC && (mode == V8DFmode || mode == V16SFmode)));
 
         /* ??? SSE scalar/vector cost should be used here.  */
         /* ??? Bald assumption that fma has the same cost as fmul.  */
@@ -45960,6 +45966,9 @@ ix86_scalar_mode_supported_p (machine_mode mode)
 static bool
 ix86_vector_mode_supported_p (machine_mode mode)
 {
+  //*	Dec 19,	2026	<GPT> Enable KNC FP32 and FP64 vector modes.
+  if (TARGET_KNC && (mode == V8DFmode || mode == V16SFmode))
+    return true;
   if (TARGET_SSE && VALID_SSE_REG_MODE (mode))
     return true;
   if (TARGET_SSE2 && VALID_SSE2_REG_MODE (mode))

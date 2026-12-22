@@ -805,8 +805,9 @@ extern const char *host_detect_local_cpu (int argc, const char **argv);
    When increasing the maximum, also update
    TARGET_ABSOLUTE_BIGGEST_ALIGNMENT.  */
 
+//*	Dec 19,	2026	<GPT> KNC full-vector stack slots need 64-byte alignment.
 #define BIGGEST_ALIGNMENT \
-  (TARGET_AVX512F ? 512 : (TARGET_AVX ? 256 : 128))
+  ((TARGET_AVX512F || TARGET_KNC) ? 512 : (TARGET_AVX ? 256 : 128))
 
 /* Maximum stack alignment.  */
 #define MAX_STACK_ALIGNMENT MAX_OFILE_ALIGNMENT
@@ -1616,7 +1617,9 @@ enum reg_class
 /* If defined, a C expression whose value is nonzero when we want to use PUSH
    instructions to pass outgoing arguments.  */
 
-#define PUSH_ARGS (TARGET_PUSH_ARGS && !ACCUMULATE_OUTGOING_ARGS)
+//*	Dec 19,	2026	<GPT> KNC has no push instruction for 64-byte vectors.
+//*	Dec 19,	2026	<GPT> Reserve outgoing argument space before storing arguments instead.
+#define PUSH_ARGS (TARGET_PUSH_ARGS && !TARGET_KNC && !ACCUMULATE_OUTGOING_ARGS)
 
 /* We want the stack and args grow in opposite directions, even if
    PUSH_ARGS is 0.  */

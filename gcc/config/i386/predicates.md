@@ -17,6 +17,8 @@
 ;; along with GCC; see the file COPYING3.  If not see
 ;; <http://www.gnu.org/licenses/>.
 
+;;*	Dec 19,	2026	<GPT> Require 64-byte alignment for KNC vector moves.
+
 ;; Return true if OP is either a i387 or SSE fp register.
 (define_predicate "any_fp_register_operand"
   (and (match_code "reg")
@@ -1372,6 +1374,11 @@
 (define_predicate "misaligned_operand"
   (and (match_operand 0 "memory_operand")
        (match_test "MEM_ALIGN (op) < GET_MODE_ALIGNMENT (mode)")))
+
+;; The initial KNC full-vector moves require an actual 64-byte boundary.
+(define_predicate "knc_fp64_aligned_memory_operand"
+  (and (match_operand 0 "memory_operand")
+       (match_test "MEM_ALIGN (op) >= 512")))
 
 ;; Return true if OP is a emms operation, known to be a PARALLEL.
 (define_predicate "emms_operation"
