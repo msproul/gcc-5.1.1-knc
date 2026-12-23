@@ -1,4 +1,9 @@
-History Comments found =105 in 1371 files
+**************************************************************
+This is a log of changes made to gcc to get Xeon Phi KNC code to work
+This was developed by Mark Sproul using chatGPT to get the compiler working
+The FFTW library already had support for KNC intrinsics, we used that for testing
+**************************************************************
+History Comments found =105 in 1372 files
 knc_fp64_regress.c:9     	//*	Dec 18,	2026	<GPT> Created initial vector and scalar numerical regression
 knc_intrinsic64.c:9      	//*	Dec 18,	2026	<GPT> Created initial vector and scalar numerical regression
 test_knc_encoding.sh:12  	#**	Dec 18,	2026	<GPT> Created KNC instruction encoding test
@@ -104,8 +109,8 @@ knc_pack_bench.c:8       	//*	Dec 20,	2026	<GPT> Compare contiguous FFTW-style v
 knc_pack_bench.c:9       	//*	Dec 20,	2026	<GPT> Compare 16-byte aligned contiguous transfers
 test_knc_fp64.sh:9       	#**	Dec 20,	2026	<GPT> Run final KNC compiler and FFTW regression batch
 test_knc_public.sh:9     	#**	Dec 20,	2026	<GPT> Added configurable public hardware regression
-History Comments found   = 105 in 1371 files
-Total lines              = 1349571
+History Comments found   = 105 in 1372 files
+Total lines              = 1349582
 Total comment Lines      = 84254 (6.2%)
 Total comments           = 85983 (6.4%)
 Total history comments   = 105 (0.0%)
@@ -113,7 +118,7 @@ Total C files            = 808
 Total C++ files          = 0
 Total CU files           = 0
 Total H files            = 511
-Total script files       = 33
+Total script files       = 34
 Total mark down files    = 19
 Preprocssor cnt          = 37381
 Total SLOC               = 879504

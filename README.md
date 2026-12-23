@@ -1,4 +1,13 @@
+
 ### GCC 5.1.1 cross-compiler for Intel Xeon Phi Knights Corner / k1om
+
+I developed the KNC compiler enhancements in this fork. If you find this
+work useful, I would be delighted to hear from you.
+
+**Mark Sproul** — [msproul@skychariot.com](mailto:msproul@skychariot.com)
+
+**[Read the compiler documentation](https://msproul.github.io/gcc-5.1.1-knc/)**
+
 
 **Experimental KNC development:** This fork adds native KNC vector support
 and a tested subset of IMCI intrinsics. See [KNC_EXPERIMENTAL.md](KNC_EXPERIMENTAL.md)
