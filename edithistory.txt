@@ -1,0 +1,123 @@
+History Comments found =105 in 1371 files
+knc_fp64_regress.c:9     	//*	Dec 18,	2026	<GPT> Created initial vector and scalar numerical regression
+knc_intrinsic64.c:9      	//*	Dec 18,	2026	<GPT> Created initial vector and scalar numerical regression
+test_knc_encoding.sh:12  	#**	Dec 18,	2026	<GPT> Created KNC instruction encoding test
+avx512fintrin.h:31       	//*	Dec 19,	2026	<GPT> Compile selected IMCI-compatible operations for KNC.
+avx512fintrin.h:32       	//*	Dec 19,	2026	<GPT> Support byte-unaligned FP loads and stores for KNC.
+avx512fintrin.h:33       	//*	Dec 19,	2026	<GPT> Add KNC FP constants and reverse subtraction.
+avx512fintrin.h:34       	//*	Dec 19,	2026	<GPT> Add unmasked KNC fused multiply operations.
+avx512fintrin.h:35       	//*	Dec 19,	2026	<GPT> Add masked KNC FP addition and subtraction.
+avx512fintrin.h:13518    	//*	Dec 19,	2026	<GPT> IMCI reverse subtract keeps Intel operand order.
+avx512fintrin.h:13547    	//*	Dec 19,	2026	<GPT> IMCI masked low unpack and pack use K1.  The address
+avx512fintrin.h:13548    	//*	Dec 19,	2026	<GPT> must be aligned to the element size, as required by these KNC operations.
+avx512fintrin.h:13591    	//*	Dec 19,	2026	<GPT> Correctness-first KNC signed-index scatter fallback.
+avx512fintrin.h:13592    	//*	Dec 19,	2026	<GPT> Each lane is copied separately until native indexed scatter is supported.
+avx512fintrin.h:13608    	//*	Dec 19,	2026	<GPT> Use IMCI scatter for aligned double elements.
+avx512fintrin.h:13609    	//*	Dec 19,	2026	<GPT> Retry the completion mask; retain byte-safe copies for other addresses.
+avx512fintrin.h:13624    	//*	Dec 19,	2026	<GPT> Materialize lane indices only in the fallback.
+avx512fintrin.h:13648    	//*	Dec 19,	2026	<GPT> Native KNC gather for element-aligned addresses.
+avx512fintrin.h:13649    	//*	Dec 19,	2026	<GPT> The completion mask must be retried until every lane has been loaded.
+avx512fintrin.h:13650    	//*	Dec 19,	2026	<GPT> Keep the byte-safe fallback for other alignments and scales.
+avx512fintrin.h:13708    	//*	Dec 19,	2026	<GPT> Scalar lane fallbacks for KNC FFTW operations.
+avx512fintrin.h:13709    	//*	Dec 19,	2026	<GPT> These preserve bit patterns; native register shuffles remain future work.
+avx512fintrin.h:13718    	//*	Dec 19,	2026	<GPT> Keep common FFTW dword shuffles in registers.
+avx512fintrin.h:13731    	//*	Dec 19,	2026	<GPT> Duplicate complex lanes with a masked swizzle.
+avx512fintrin.h:13753    	//*	Dec 19,	2026	<GPT> Keep FFTW bitwise operations in ZMM registers.
+avx512fintrin.h:13786    	//*	Dec 19,	2026	<GPT> Keep KNC swizzles in vector registers.
+collect_fftw_cases.sh:8  	#**	Dec 19,	2026	<GPT> Collect FFTW test cases without Perl on the Phi
+i386.c:42336             	//*	Dec 19,	2026	<GPT> KNC FP32/FP64 vectors use full IMCI registers.
+i386.c:42724             	//*	Dec 19,	2026	<GPT> KNC supports full-width vector FMA.
+i386.c:45969             	//*	Dec 19,	2026	<GPT> Enable KNC FP32 and FP64 vector modes.
+i386.h:808               	//*	Dec 19,	2026	<GPT> KNC full-vector stack slots need 64-byte alignment.
+i386.h:1620              	//*	Dec 19,	2026	<GPT> KNC has no push instruction for 64-byte vectors.
+i386.h:1621              	//*	Dec 19,	2026	<GPT> Reserve outgoing argument space before storing arguments instead.
+knc.md:21                	;;*	Dec 19,	2026	<GPT> Add aligned KNC FP64 vector moves and arithmetic.
+knc.md:34                	;;*	Dec 19,	2026	<GPT> KNC native unaligned FP32 and FP64 vector moves.
+knc.md:117               	;;*	Dec 19,	2026	<GPT> KNC FP32 full-width moves and register arithmetic.
+knc.md:153               	;;*	Dec 19,	2026	<GPT> Native full-width KNC fused vector operations.
+knc_abi_callee.c:7       	//*	Dec 19,	2026	<GPT> Added vector argument and return callees
+knc_abi_callee.c:8       	//*	Dec 19,	2026	<GPT> Added nine-argument vector callees
+knc_abi_callee.c:9       	//*	Dec 19,	2026	<GPT> Added scalar stack argument callee
+knc_abi_test.c:8         	//*	Dec 19,	2026	<GPT> Added separately compiled FP64 and FP32 ABI test
+knc_abi_test.c:9         	//*	Dec 19,	2026	<GPT> Added nine-argument vector calling tests
+knc_abi_test.c:10        	//*	Dec 19,	2026	<GPT> Added scalar stack argument call
+knc_auto_fma.c:8         	//*	Dec 19,	2026	<GPT> Added automatic contraction and rounding regression
+knc_bounds_test.c:8      	//*	Dec 19,	2026	<GPT> Added KNC unaligned byte and page-boundary regression
+knc_fftw_bench.c:8       	//*	Dec 19,	2026	<GPT> Added common FFTW correctness and timing program
+knc_fftw_fp32_bench.c:8  	//*	Dec 19,	2026	<GPT> Added common FFTW correctness and timing program
+knc_fftw_fp32_bench.c:9  	//*	Dec 19,	2026	<GPT> Adapted FFTW timing program for single precision
+knc_fftw_fp32_test.c:8   	//*	Dec 19,	2026	<GPT> Added out-of-tree FFTW numerical regression
+knc_fftw_fp32_test.c:9   	//*	Dec 19,	2026	<GPT> Added inverse, in-place and non-power-of-two transforms
+knc_fftw_fp32_test.c:10  	//*	Dec 19,	2026	<GPT> Added larger composite transforms and KCVI plan check
+knc_fftw_fp32_test.c:11  	//*	Dec 19,	2026	<GPT> Adapted FFTW regression for single precision
+knc_fftw_test.c:8        	//*	Dec 19,	2026	<GPT> Added out-of-tree FFTW numerical regression
+knc_fftw_test.c:9        	//*	Dec 19,	2026	<GPT> Added inverse, in-place and non-power-of-two transforms
+knc_fftw_test.c:10       	//*	Dec 19,	2026	<GPT> Added larger composite transforms and KCVI plan check
+knc_fft_primitives.c:8   	//*	Dec 19,	2026	<GPT> Added FP64 and FP32 FFT primitive regression
+knc_fma_test.c:8         	//*	Dec 19,	2026	<GPT> Added fused arithmetic and rounding regression
+knc_fp32_regress.c:8     	//*	Dec 19,	2026	<GPT> Added initial KNC FP32 vector numerical regression
+knc_gather_probe.c:8     	//*	Dec 19,	2026	<GPT> Added signed, repeated and page-edge gather tests
+knc_gather_probe.c:9     	//*	Dec 19,	2026	<GPT> Check compiler intrinsic at protected-page edges
+knc_gather_probe.c:10    	//*	Dec 19,	2026	<GPT> Check native scatter completion and overlapping indices
+knc_intrinsic32.c:8      	//*	Dec 19,	2026	<GPT> Added initial KNC FP32 vector numerical regression
+knc_intrinsic32.c:9      	//*	Dec 19,	2026	<GPT> Test Intel-style KNC intrinsic operations
+knc_intrinsic64.c:10     	//*	Dec 19,	2026	<GPT> Test Intel-style KNC intrinsic operations
+knc_intrinsic_unaligned.c:8	//*	Dec 19,	2026	<GPT> Added KNC unaligned byte and page-boundary regression
+knc_intrinsic_unaligned.c:9	//*	Dec 19,	2026	<GPT> Test byte-unaligned Intel-style intrinsics
+knc_lane_test.c:8        	//*	Dec 19,	2026	<GPT> Added FFTW-style lane and sign-bit regression
+knc_lane_test.c:9        	//*	Dec 19,	2026	<GPT> Check every native swizzle with exact bit patterns
+knc_masked_arithmetic.c:8	//*	Dec 19,	2026	<GPT> Added masked arithmetic and lane merge regression
+knc_masked_memory.c:8    	//*	Dec 19,	2026	<GPT> Added masked FP32 and FP64 unpack and pack tests
+knc_mask_reject.c:7      	//*	Dec 19,	2026	<GPT> Added negative test for unsupported masked intrinsic
+knc_mask_reject.c:8      	//*	Dec 19,	2026	<GPT> Check masked multiply after enabling masked addition
+knc_scatter64_extra.c:7  	//*	Dec 19,	2026	<GPT> Added native FP64 scatter edge cases
+knc_scatter_test.c:8     	//*	Dec 19,	2026	<GPT> Added KNC indexed scatter numerical regression
+knc_scatter_test.c:9     	//*	Dec 19,	2026	<GPT> Check signed and byte-unaligned FP32 gathers
+knc_scatter_test.c:10    	//*	Dec 19,	2026	<GPT> Check native gather scales and unaligned fallback
+knc_shuffle_test.c:7     	//*	Dec 19,	2026	<GPT> Test FFTW dword shuffle patterns
+knc_shuffle_test.c:8     	//*	Dec 19,	2026	<GPT> Test native vector XOR bit patterns
+knc_shuffle_test.c:9     	//*	Dec 19,	2026	<GPT> Check a scalar fallback alongside native shuffles
+knc_spill_test.c:8       	//*	Dec 19,	2026	<GPT> Added KNC vector register-pressure regression
+knc_spill_test.c:9       	//*	Dec 19,	2026	<GPT> Added FP32 vector spills and reloads
+knc_unaligned_test.c:8   	//*	Dec 19,	2026	<GPT> Added FP64 and FP32 unaligned-access regression
+knc_unaligned_test.c:9   	//*	Dec 19,	2026	<GPT> Reused the test data for the native unpack probe
+knc_unaligned_test.c:10  	//*	Dec 19,	2026	<GPT> Added protected-page load and store checks
+knc_vector_abi.h:7       	//*	Dec 19,	2026	<GPT> Added FP64 and FP32 vector argument and return tests
+knc_vector_abi.h:8       	//*	Dec 19,	2026	<GPT> Added nine-argument vector calling tests
+knc_vector_abi.h:9       	//*	Dec 19,	2026	<GPT> Added scalar stack argument regression
+predicates.md:20         	;;*	Dec 19,	2026	<GPT> Require 64-byte alignment for KNC vector moves.
+rebuild_knc_fp64.sh:9    	#**	Dec 19,	2026	<GPT> Created isolated KNC compiler rebuild script
+run_knc_all.sh:6         	#**	Dec 19,	2026	<GPT> Simplified the one-command regression workflow
+run_knc_remote.sh:6      	#**	Dec 19,	2026	<GPT> Simplified the Phi copy and run commands
+sse.md:20                	;;*	Dec 19,	2026	<GPT> Add KNC vector moves, constants and fused operations.
+avx512fintrin.h:13553    	//*	Dec 20,	2026	<GPT> Let GCC allocate and reuse the KNC mask register.
+avx512fintrin.h:13575    	//*	Dec 20,	2026	<GPT> Share mask values with other KNC instructions.
+build_knc_public.sh:9    	#**	Dec 20,	2026	<GPT> Added configurable public compiler build
+knc_fftw_plancheck.c:7   	//*	Dec 20,	2026	<GPT> Check exact FFTW plans before timing them
+knc_fftw_plancheck.c:8   	//*	Dec 20,	2026	<GPT> Check both even and odd frequency bins
+knc_fftw_plancheck.c:9   	//*	Dec 20,	2026	<GPT> Check a deterministic complex round trip
+knc_fftw_plancheck.c:10  	//*	Dec 20,	2026	<GPT> Cover all four large 2D benchmark sizes
+knc_fftw_plancheck.c:11  	//*	Dec 20,	2026	<GPT> Add matching one-dimensional FFT benchmarks
+knc_fftw_plancheck.c:12  	//*	Dec 20,	2026	<GPT> Time repeated executions for stable small FFT results
+knc_mask_alias.c:7       	//*	Dec 20,	2026	<GPT> Check KNC masked load and store memory ordering
+knc_pack_bench.c:8       	//*	Dec 20,	2026	<GPT> Compare contiguous FFTW-style vector transfers
+knc_pack_bench.c:9       	//*	Dec 20,	2026	<GPT> Compare 16-byte aligned contiguous transfers
+test_knc_fp64.sh:9       	#**	Dec 20,	2026	<GPT> Run final KNC compiler and FFTW regression batch
+test_knc_public.sh:9     	#**	Dec 20,	2026	<GPT> Added configurable public hardware regression
+History Comments found   = 105 in 1371 files
+Total lines              = 1349571
+Total comment Lines      = 84254 (6.2%)
+Total comments           = 85983 (6.4%)
+Total history comments   = 105 (0.0%)
+Total C files            = 808
+Total C++ files          = 0
+Total CU files           = 0
+Total H files            = 511
+Total script files       = 33
+Total mark down files    = 19
+Preprocssor cnt          = 37381
+Total SLOC               = 879504
+Total SLOC-Logical       = 729124
+Programmer comment summary
+GPT             =  105 (100.0%)
+Total Percent=100.00

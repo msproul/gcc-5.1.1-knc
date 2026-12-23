@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCC for Knights Corner</title>
+</head>
+<body>
+<header>
+<h1>GCC for Intel Xeon Phi Knights Corner</h1>
+<center><nav><a href="index.html">Home</a> &nbsp; <a href="build.html">Build</a> &nbsp; <a href="using.html">Using the compiler</a> &nbsp; <a href="testing.html">Testing</a> &nbsp; <a href="fftw.html">FFTW</a> &nbsp; <a href="library.html">KNC library</a> &nbsp; <a href="about.html">About</a></nav></center>
+<hr>
+</header>
+<main>
+<p>This project extends GCC 5.1.1 for the Intel Xeon Phi Knights Corner
+(KNC) coprocessor. It builds on the GCC compiler distributed with Intel's
+Manycore Platform Software Stack (MPSS) and an existing open-source fork.</p>
+<p>Mark Sproul developed the KNC enhancements in this fork. If you find the
+project useful, please drop him a note at
+<a href="mailto:msproul@skychariot.com">msproul@skychariot.com</a>.</p>
+<p><strong>Experimental software:</strong> The compiler has
+passed the specific tests described here. It is not a complete implementation
+of the Intel intrinsic interfaces, and arbitrary programs and instruction
+encodings have not been certified for KNC.</p>
+<h2>What the project adds</h2>
+<ul>
+<li>Native 512-bit FP64 and FP32 vector operations using KNC ZMM registers.</li>
+<li>A tested subset of IMCI-compatible intrinsics under <code>-mknc</code>.</li>
+<li>Support exercised by tests for vector spills, alignment and selected calls.</li>
+<li>A compiler capable of building and running the tested FP64 FFTW workloads.</li>
+</ul>
+<h2>Start here</h2>
+<ul>
+<li><a href="build.html">Build and install the cross compiler</a></li>
+<li><a href="using.html">Compile a KNC program</a></li>
+<li><a href="testing.html">Run the hardware regressions</a></li>
+<li><a href="fftw.html">Read the FFTW results and their limitations</a></li>
+</ul>
+<p>Source code: <a href="https://github.com/msproul/gcc-5.1.1-knc">github.com/msproul/gcc-5.1.1-knc</a>.
+The original fork is at <a href="https://github.com/apc-llc/gcc-5.1.1-knc">apc-llc/gcc-5.1.1-knc</a>.</p>
+</main>
+<footer>GCC for Knights Corner &mdash; documentation draft, December 22, 2026</footer>
+</body>
+</html>

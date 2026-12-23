@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KNC-specific library</title></head>
+<body>
+<header>
+<h1>KNC-specific library and routines</h1>
+<center><nav><a href="index.html">Home</a> &nbsp; <a href="build.html">Build</a> &nbsp; <a href="using.html">Using the compiler</a> &nbsp; <a href="testing.html">Testing</a> &nbsp; <a href="fftw.html">FFTW</a> &nbsp; <a href="library.html">KNC library</a> &nbsp; <a href="about.html">About</a></nav></center>
+<hr>
+</header>
+<main>
+<p>Alongside the compiler work, Mark Sproul has been developing a separate
+collection of KNC-specific macros, library routines and assembly code. These
+are intended for programs written specifically for Knights Corner, where
+direct control over the hardware can be useful.</p>
+
+<h2>How it relates to the compiler</h2>
+<p>The compiler's Intel-style intrinsic support helps build existing software
+such as FFTW. The KNC-specific library offers another approach for new code:
+use macros and routines designed around the operations an application needs.
+Both approaches can be useful, depending on compatibility, correctness and
+measured performance.</p>
+
+<h2>Examples of the work</h2>
+<ul>
+<li>Array routines, including array addition.</li>
+<li>A Mandelbrot calculation developed for the Xeon Phi.</li>
+</ul>
+<p>These examples show why direct KNC programming is worth exploring. The
+Mandelbrot work has shown promising performance in a comparison with another
+system; the exact workload, hardware and timing conditions still need to be
+documented before presenting a reproducible performance claim.</p>
+
+<h2>Availability</h2>
+<p>The library is a separate project and is not included in this compiler
+repository. A direct link and detailed documentation can be added here when
+the library is published. The earlier memory-backed IMCI library also remains
+a useful numerical reference.</p>
+</main>
+<footer><a href="index.html">GCC for Knights Corner</a></footer>
+</body>
+</html>

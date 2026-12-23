@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FFTW on Knights Corner</title></head>
+<body>
+<header><h1>FFTW on Knights Corner</h1>
+<center><nav><a href="index.html">Home</a> &nbsp; <a href="build.html">Build</a> &nbsp; <a href="using.html">Using the compiler</a> &nbsp; <a href="testing.html">Testing</a> &nbsp; <a href="fftw.html">FFTW</a> &nbsp; <a href="library.html">KNC library</a> &nbsp; <a href="about.html">About</a></nav></center>
+<hr></header>
+<main>
+<p>One objective of this project is fast single-threaded FFTW execution on
+Knights Corner using native IMCI vector registers. FFTW and the earlier
+memory-backed IMCI reference library are separate projects and are not
+included in this compiler repository.</p>
+<h2>Correctness checkpoint</h2>
+<p>An out-of-tree FP64 FFTW build used <code>--enable-kcvi</code> and
+<code>-O3 -mknc -ffp-contract=off -funroll-loops</code>. Selected FFTW
+numerical checks passed on the card. Deterministic complex forward/inverse
+and impulse checks also passed for the eight benchmark sizes below.</p>
+<p>These tests cover limited inputs. The full randomized
+FFTW suite has not been rerun after the latest compiler changes.</p>
+<h2>Preliminary performance comparison</h2>
+<p>The following December 19, 2026 measurements are in MFLOPS. The speedup
+compares the new compiler with the earlier memory-backed IMCI library.
+These are preliminary single-thread measurements; equivalent optimization
+flags and FFTW planner settings must be confirmed before drawing final
+conclusions. They are an earlier baseline, not the latest optimized results.</p>
+<table border="1">
+<thead><tr><th>FFT size</th><th>Scalar KNC</th><th>Old IMCI</th><th>New compiler</th><th>Speedup vs. old IMCI</th></tr></thead>
+<tbody>
+<tr><td>1024</td><td>303.9</td><td>27.2</td><td>235.8</td><td>8.67x</td></tr>
+<tr><td>4096</td><td>262.0</td><td>20.5</td><td>235.1</td><td>11.49x</td></tr>
+<tr><td>65536</td><td>196.9</td><td>19.6</td><td>93.5</td><td>4.78x</td></tr>
+<tr><td>1048576</td><td>145.6</td><td>20.4</td><td>89.1</td><td>4.36x</td></tr>
+<tr><td>256x256</td><td>184.6</td><td>17.7</td><td>43.3</td><td>2.44x</td></tr>
+<tr><td>512x512</td><td>176.6</td><td>18.5</td><td>48.3</td><td>2.61x</td></tr>
+<tr><td>1024x1024</td><td>185.3</td><td>19.0</td><td>47.6</td><td>2.50x</td></tr>
+<tr><td>2048x2048</td><td>166.2</td><td>18.1</td><td>44.3</td><td>2.45x</td></tr>
+</tbody></table>
+<p>Later optimized measurements surpassed scalar performance for some
+workloads, but the goal of four times scalar performance across all sizes
+has not been achieved. FFTW plan selection affects comparisons.</p>
+<h2>Running the numerical checks</h2>
+<p>See <a href="testing.html">Testing</a> for the optional
+<code>KNC_FFTW_BENCH</code> setting. That check covers selected cases;
+it is not a performance benchmark or a substitute for the full FFTW suite.</p>
+</main><footer><a href="index.html">GCC for Knights Corner</a></footer></body></html>
