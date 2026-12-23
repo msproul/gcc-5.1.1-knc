@@ -36,15 +36,30 @@ Note the line `$ sudo ln -s /opt/mpss/3.4.2/sysroots/k1om-mpss-linux/usr/lib64 /
 
 ### Testing
 
+**Historical upstream example:** This example uses `-mavx512f` and has not
+been validated as KNC-only output from this fork. For the tested `-mknc`
+regressions, see the [hardware testing instructions](https://msproul.github.io/gcc-5.1.1-knc/testing.html).
+
 Create `reduce_mul.c`:
 
 ```
+//*****************************************************************************
+//* Name:        reduce_mul.c
+//* Description: Historical upstream vector reduction example
+//*****************************************************************************
 #include <immintrin.h>
 
-double reduce(double* values)
+double Reduce(const double *values);
+
+//*****************************************************************************
+double Reduce(const double *values)
 {
-	__m512d val = _mm512_load_pd(values);
-	return _mm512_reduce_mul_pd(val);
+__m512d vectorValue;
+double result;
+
+	vectorValue	=	_mm512_load_pd(values);
+	result		=	_mm512_reduce_mul_pd(vectorValue);
+	return(result);
 }
 
 ```
@@ -52,29 +67,39 @@ double reduce(double* values)
 Create `main.c`:
 
 ```
-#include <immintrin.h>
+//*****************************************************************************
+//* Name:        main.c
+//* Description: Compare vector and scalar reduction results
+//*****************************************************************************
 #include <stdio.h>
 #include <stdlib.h>
 
-double reduce(double* values);
+double Reduce(const double *values);
 
-int main(int argc, char* argv[])
+//*****************************************************************************
+int main(void)
 {
+int iii;
+double vector;
+double scalar;
+double values[8] __attribute__((aligned(64)));
+
 	// Generate random input vector of [-1, 1] values.
-	double values[8] __attribute__((aligned(64)));
-	for (int i = 0; i < 8; i++)
-		values[i] = 2 * (0.5 - rand() / (double)RAND_MAX);
-
-	double vector = reduce(values);
-	double scalar = values[0];
-	for (int i = 1; i < 8; i++)
-		scalar *= values[i];
-
+	for (iii=0; iii<8; iii++)
+	{
+		values[iii]	=	2 * (0.5 - rand() / (double)RAND_MAX);
+	}
+	vector	=	Reduce(values);
+	scalar	=	values[0];
+	for (iii=1; iii<8; iii++)
+	{
+		scalar	*=	values[iii];
+	}
 	printf("%f vs %f\n", vector, scalar);
 
 	fflush(stdout);
 
-	return 0;
+	return(0);
 }
 
 ```
